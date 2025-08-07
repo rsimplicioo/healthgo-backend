@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:healthgo}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:secret}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:ChangeMe!VerySecret}
+    expiration-ms: 3600000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  websocket:
+    endpoint: /ws-data
+    allowed-origins: "*"
+
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    br.com.rsimplicio: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+healthgo:
+  ingest:
+    max-retries: 3
+    retry-delay-ms: 500

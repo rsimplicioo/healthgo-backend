@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>HealthGo Real-Time Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        #events { white-space: pre-wrap; border: 1px solid #ddd; padding: 1rem; height: 300px; overflow-y: scroll; }
+    </style>
+</head>
+<body>
+<h1>HealthGo Real-Time Dashboard</h1>
+<div id="status">Conectando...</div>
+<h2>Eventos recebidos</h2>
+<div id="events"></div>
+
+<script>
+    const socket = new SockJS('/ws');
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function(frame) {
+        document.getElementById('status').innerText = 'Conectado: ' + frame;
+        stompClient.subscribe('/topic/data', function(message) {
+            const evt = JSON.parse(message.body);
+            const line = `[${evt.timestamp}] pseudoId=${evt.pseudoId} status=${evt.status} idade=${evt.idade}\n`;
+            const eventsDiv = document.getElementById('events');
+            eventsDiv.innerText = line + eventsDiv.innerText;
+        });
+    }, function(error) {
+        document.getElementById('status').innerText = 'Erro na conexão: ' + error;
+    });
+</script>
+</body>
+</html>
